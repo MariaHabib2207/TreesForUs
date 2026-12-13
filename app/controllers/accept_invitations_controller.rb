@@ -5,7 +5,6 @@ class AcceptInvitationsController < ApplicationController
   # GET /accept_invitation?token=RAW_TOKEN&family_code=XXXX
   def edit
   end
-
   # PATCH /accept_invitation?token=RAW_TOKEN&family_code=XXXX
   def update
     family_code = FamilyCode.valid.find_by(code: params[:family_code])
