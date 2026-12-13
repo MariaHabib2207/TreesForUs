@@ -59,8 +59,8 @@ RUN bundle exec bootsnap precompile app/ lib/
 
 # Precompile Rails assets using Render BuildKit secret
 # Render Secret File filename MUST be: rails_master_key
-RUN --mount=type=secret,id=rails_master_key,dst=/run/secrets/rails_master_key,required=false \
-     RAILS_MASTER_KEY= 1c5d303ec35fc4907b1140d834bac026\
+RUN --mount=type=secret,id=rails_master_key,dst=/run/secrets/rails_master_key,required=true \
+    RAILS_MASTER_KEY="$(cat /run/secrets/rails_master_key)" \
     SECRET_KEY_BASE_DUMMY=1 \
     ./bin/rails assets:precompile
 
