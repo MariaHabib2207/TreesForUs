@@ -72,8 +72,6 @@ RUN bundle exec bootsnap precompile app/ lib/
 
 RUN --mount=type=secret,id=rails_master_key,dst=/run/secrets/rails_master_key,required=true \
     set -e && \
-    test -s /run/secrets/rails_master_key && \
-    export RAILS_MASTER_KEY="$(cat /run/secrets/rails_master_key)" && \
     export SECRET_KEY_BASE_DUMMY=1 && \
     ./bin/rails assets:precompile
 
