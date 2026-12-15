@@ -1,3 +1,30 @@
+# == Schema Information
+#
+# Table name: game_sessions
+#
+#  id          :integer          not null, primary key
+#  board       :string           default("---------"), not null
+#  status      :string           default("pending"), not null
+#  turn        :string           default("x"), not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  player_o_id :integer          not null
+#  player_x_id :integer          not null
+#  winner_id   :integer
+#
+# Indexes
+#
+#  index_game_sessions_on_player_o_id  (player_o_id)
+#  index_game_sessions_on_player_x_id  (player_x_id)
+#  index_game_sessions_on_status       (status)
+#  index_game_sessions_on_winner_id    (winner_id)
+#
+# Foreign Keys
+#
+#  player_o_id  (player_o_id => users.id)
+#  player_x_id  (player_x_id => users.id)
+#  winner_id    (winner_id => users.id)
+#
 class GameSession < ApplicationRecord
   belongs_to :player_x, class_name: "User"
   belongs_to :player_o, class_name: "User"
