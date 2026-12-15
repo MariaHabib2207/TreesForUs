@@ -19,6 +19,8 @@ RUN apt-get update -qq && \
     sqlite3 && \
     rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
 
+RUN --mount=type=secret,id=rails_master_key,dst=/run/secrets/rails_master_key,required=true \
+    sha256sum /run/secrets/rails_master_key
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
