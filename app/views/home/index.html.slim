@@ -1,0 +1,66 @@
+/ app/views/home/index.html.slim
+- sign_in = new_user_session_path
+- sign_up = new_user_registration_path
+
+- cta = "inline-block rounded-xl bg-[#275031] px-7 py-3 font-semibold text-white hover:bg-[#1d3c25] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#275031]"
+
+.min-h-screen class="bg-[#faf7ee] text-gray-800"
+  div class="bg-cover bg-top bg-no-repeat" style="background-image: url('#{asset_path('background-img.png')}')"
+    header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5"
+      = link_to "Tree Of Us", root_path, class: "text-2xl font-bold text-[#275031]"
+      nav class="flex items-center gap-5"
+        = link_to "Sign in", sign_in, class: "font-medium text-[#275031] hover:underline"
+        = link_to "Sign up", sign_up, class: "#{cta} !px-5 !py-2"
+
+    section class="mx-auto grid max-w-6xl items-center gap-12 px-6 py-14 lg:grid-cols-2 lg:py-24"
+      div
+        h1 class="font-serif text-4xl font-bold leading-tight text-[#1f3524] sm:text-5xl"
+          | Every family has a story. Let’s keep it growing.
+        p class="mt-5 max-w-md text-lg"
+          | Build your family tree, then talk with the people on it. Discover, connect and belong.
+        .mt-8.flex.flex-wrap.items-center.gap-5
+          = link_to "Start your tree", sign_up, class: cta
+          a href="#features" class="font-medium text-[#275031] underline underline-offset-4" See what you can do
+
+      / Sample tree (decorative)
+      - person = "rounded-2xl border border-[#d8ddc8] bg-white px-4 py-3 text-center text-sm"
+      - face = "mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#e6ebd9] font-serif text-lg text-[#275031]"
+      - line = "bg-[#7f9168]"
+      div aria-hidden="true" class="mx-auto w-full max-w-md"
+        .flex.items-center.justify-center
+          - [["RJ", "Robert"], ["MJ", "Mary"]].each_with_index do |(initials, name), i|
+            - if i == 1
+              div class="h-0.5 w-10 #{line}"
+            div class=person
+              div class=face = initials
+              = name
+        div class="mx-auto h-8 w-0.5 #{line}"
+        div class="mx-auto h-0.5 w-2/3 #{line}"
+        .grid.grid-cols-3
+          - [["JJ", "James"], ["LJ", "Linda"], ["SJ", "Sarah"]].each do |initials, name|
+            .flex.flex-col.items-center
+              div class="h-6 w-0.5 #{line}"
+              div class="#{person} w-24"
+                div class=face = initials
+                = name
+
+  main
+    section#features class="bg-white py-16"
+      .mx-auto.max-w-6xl.px-6
+        h2 class="font-serif text-3xl font-bold text-[#1f3524]" More than names and dates
+        dl class="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2"
+          - [["See your family at a glance", "Add relatives and friends and watch the generations connect in one tree."],
+             ["Chat from the tree", "Send a chat invite from anyone’s card, then share messages and voice notes."],
+             ["Call face to face", "Start an audio or video call, share your screen and send reactions."],
+             ["Choose who sees you", "Control who can see your profile, photo, online status and last seen."]].each do |title, text|
+            div class="border-l-2 border-[#7f9168] pl-5"
+              dt class="text-lg font-semibold text-[#275031]" = title
+              dd class="mt-2 max-w-md" = text
+
+    section class="px-6 py-20 text-center"
+      h2 class="font-serif text-3xl font-bold text-[#1f3524]" Your roots. Your story. Your legacy.
+      .mt-7
+        = link_to "Create your account", sign_up, class: cta
+
+  footer class="border-t border-[#d8ddc8] py-6 text-center text-sm text-gray-600"
+    | © #{Date.current.year} Tree Of Us
