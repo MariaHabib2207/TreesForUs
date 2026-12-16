@@ -30,3 +30,4 @@
 //= link gameroom.css
 //= link chat/tic_tac_toe.js
 //= link chat/presence.js
+//= link application.js
