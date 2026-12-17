@@ -21,7 +21,7 @@ class IdentificationController < ApplicationController
       identification_type: params[:user][:identification_type],
       identification_number: params[:user][:identification_number]
     )
-    @user.skip_confirmation!
+    # @user.skip_confirmation!
 
     if @user.save
       session.delete("devise.google_data")
