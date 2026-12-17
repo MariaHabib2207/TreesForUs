@@ -27,7 +27,7 @@
 //= link chat/privacy.js
 //= link dashboard/user_search.js
 //= link chat/gameroom.js
-//= link gameroom.css
 //= link chat/tic_tac_toe.js
 //= link chat/presence.js
 //= link application.js
+//= link gameroom.css
