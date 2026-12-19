@@ -40,13 +40,6 @@ def index
 
   @root_member = find_root_member_in_family(@active_family)
   @family_tree = @root_member.present? ? build_family_tree(@root_member) : nil
-
-  preload_family_relationships
-
-  @family_user_ids = @preloaded_users.map(&:id)
-
-  @root_member = find_root_member_in_family(@active_family)
-  @family_tree = @root_member.present? ? build_family_tree(@root_member) : nil
 end
   private
 
