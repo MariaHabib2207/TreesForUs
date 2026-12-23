@@ -30,3 +30,4 @@
 //= link controllers/tree_zoom_controller.js
 //= link gameroom.css
 //= link life_activities.css
+//= link application.js
