@@ -1,6 +1,5 @@
 //= link_tree ../images
 //= link application.css
-//= link life_activities.css
 //= link chatroom.css
 //= link family_tree.css
 //= link application.js
@@ -30,3 +29,4 @@
 //= link controllers/share_menu_controller.js
 //= link controllers/tree_zoom_controller.js
 //= link gameroom.css
+//= link life_activities.css
