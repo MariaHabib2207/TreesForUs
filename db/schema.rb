@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_19_135740) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_23_064642) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -368,8 +368,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_135740) do
     t.datetime "updated_at", null: false
     t.string "first_name", null: false
     t.string "last_name", null: false
-    t.integer "identification_type", default: 0, null: false
-    t.string "identification_number", null: false
+    t.integer "identification_type"
+    t.string "identification_number"
     t.integer "status", default: 0, null: false
     t.integer "role", default: 0, null: false
     t.integer "created_by"
@@ -409,6 +409,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_19_135740) do
     t.index ["parent_id"], name: "index_users_on_parent_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
+    t.check_constraint "(identification_type IS NULL) = (identification_number IS NULL)", name: "users_identification_complete"
   end
 
   create_table "visibility_permissions", force: :cascade do |t|

@@ -15,8 +15,8 @@
 #  encrypted_password       :string
 #  failed_attempts          :integer          default(0), not null
 #  first_name               :string           not null
-#  identification_number    :string           not null
-#  identification_type      :integer          default("nric"), not null
+#  identification_number    :string
+#  identification_type      :integer
 #  invitation_accepted_at   :datetime
 #  invitation_sent_at       :datetime
 #  invitation_token         :string
