@@ -39,6 +39,9 @@ nav class="bg-white shadow-md px-5 py-4"
             i class="ti ti-messages" style="font-size: 16px;"
           span class="ml-1" Messages
 
+      / SHARE (desktop)
+      = render "shared/family_share_menu", family: share_family, variant: "desktop"
+
       / GAMEROOM BUTTON (desktop)
       div class="relative" id="gameroom_wrapper_desktop"
         button type="button" id="gameroom-btn-desktop" class="text-sm font-medium text-white primary-btn hover:bg-green-700 px-4 py-2 rounded-lg transition flex items-center gap-1"
@@ -129,6 +132,9 @@ nav class="bg-white shadow-md px-5 py-4"
               = unread_count > 9 ? "9+" : unread_count.to_s
         span class="ml-1" Messages
 
+    / SHARE (mobile)
+    = render "shared/family_share_menu", family: share_family, variant: "mobile"
+
     / GAMEROOM BUTTON (mobile)
     div class="relative" id="gameroom_wrapper_mobile"
       button type="button" id="gameroom-btn-mobile" class="w-full text-sm font-medium text-white primary-btn hover:bg-green-700 px-4 py-2 rounded-lg transition flex items-center justify-center gap-1"
@@ -190,4 +196,56 @@ javascript:
         iconClose.classList.add('hidden');
       }
     });
+  })();
+
+  (function() {
+    if (window.__shareMenuInit) return;          // document listeners survive Turbo navigations
+    window.__shareMenuInit = true;
+
+    function closeAll() {
+      document.querySelectorAll('[data-share-panel]').forEach(p => { p.style.display = 'none'; });
+    }
+
+    function reopenAfterAction() {
+      if (!sessionStorage.getItem('shareMenuOpen')) return;
+      sessionStorage.removeItem('shareMenuOpen');
+      const toggle = Array.from(document.querySelectorAll('[data-share-toggle]')).find(t => t.offsetParent !== null);
+      const panel = toggle && toggle.parentElement.querySelector('[data-share-panel]');
+      if (panel) panel.style.display = 'block';
+    }
+
+    document.addEventListener('click', function(e) {
+      const toggle = e.target.closest('[data-share-toggle]');
+      if (toggle) {
+        const panel = toggle.parentElement.querySelector('[data-share-panel]');
+        const wasOpen = panel.style.display !== 'none';
+        closeAll();
+        panel.style.display = wasOpen ? 'none' : 'block';
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-share-copy]');
+      if (copyBtn) {
+        const input = copyBtn.parentElement.querySelector('[data-share-url]');
+        const done = () => { copyBtn.textContent = 'Copied ✓'; setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500); };
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(input.value).then(done);
+        } else {
+          input.select(); document.execCommand('copy'); done();
+        }
+        return;
+      }
+
+      if (e.target.closest('[data-share-panel]')) {
+        // create / reset / stop sharing submits a form: keep the panel open on the next page
+        if (e.target.closest('form')) sessionStorage.setItem('shareMenuOpen', '1');
+        return;
+      }
+
+      closeAll();
+    });
+
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAll(); });
+    document.addEventListener('turbo:load', reopenAfterAction);
+    document.addEventListener('DOMContentLoaded', reopenAfterAction);
   })();

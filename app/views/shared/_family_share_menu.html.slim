@@ -1,0 +1,21 @@
+- if family.present?
+  - mobile = (variant == "mobile")
+  div class="relative" data-share-menu=variant
+
+    button type="button" data-share-toggle=true class="#{'w-full justify-center' if mobile} text-sm font-medium text-white primary-btn hover:bg-green-700 px-4 py-2 rounded-lg transition flex items-center gap-1"
+      i class="ti ti-share" style="font-size: 16px;"
+      | Share
+
+    div data-share-panel=true class="#{mobile ? 'mt-2' : 'absolute right-0 top-full mt-2 w-80 z-50'} bg-white rounded-lg shadow-xl border border-gray-100 p-4" style="display:none;"
+      - if family.public_share_active?
+        p class="font-semibold text-gray-800 text-sm mb-2" Public link (view only)
+        div class="flex gap-2"
+          input type="text" readonly=true data-share-url=true value=public_family_tree_url(family.public_share_token) class="flex-1 min-w-0 text-xs border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-green-700"
+          button type="button" data-share-copy=true class="text-xs font-medium text-white primary-btn hover:bg-green-700 px-3 py-2 rounded-lg transition" Copy
+        div class="flex items-center gap-4 mt-3"
+          = button_to "Reset link", family_share_path(family), method: :patch, form_class: "m-0", class: "text-xs text-green-700 hover:underline", form: { data: { turbo_confirm: "The old link will stop working." } }
+          = button_to "Stop sharing", family_share_path(family), method: :delete, form_class: "m-0", class: "text-xs text-red-600 hover:underline"
+      - else
+        p class="font-semibold text-gray-800 text-sm mb-1" Share your family tree
+        p class="text-xs text-gray-500 mb-3" Anyone with the link can view the tree (names and photos only). They cannot edit it.
+        = button_to "Create public link", family_share_path(family), method: :post, form_class: "m-0", class: "w-full text-sm font-medium text-white primary-btn hover:bg-green-700 px-4 py-2 rounded-lg transition"

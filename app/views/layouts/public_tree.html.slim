@@ -1,0 +1,18 @@
+doctype html
+html lang="en"
+  head
+    title = @family ? "#{@family.name} · Tree Of Us" : "Tree Of Us"
+    meta name="viewport" content="width=device-width,initial-scale=1"
+    meta name="robots" content="noindex, nofollow"
+    meta name="referrer" content="no-referrer"
+    = csrf_meta_tags
+    = csp_meta_tag
+
+    / Copy the stylesheet/JS lines from your application layout so Tailwind and the importmap load here too.
+    = stylesheet_link_tag "tailwind", "data-turbo-track": "reload"
+    = stylesheet_link_tag "application", "data-turbo-track": "reload"
+    = stylesheet_link_tag "family_tree", media: "all"
+    = javascript_importmap_tags
+
+  body class="bg-white"
+    = yield

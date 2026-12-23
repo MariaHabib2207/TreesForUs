@@ -204,7 +204,7 @@ class User < ApplicationRecord
   validates :last_name, presence: true
 
   validates :identification_number,
-            presence: true,
+             allow_nil: true,
             uniqueness: {
               scope: :identification_type
             }

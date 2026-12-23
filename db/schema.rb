@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_13_072347) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_19_135740) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
@@ -141,7 +141,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_072347) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
+    t.string "public_share_token"
+    t.boolean "public_share_enabled", default: false, null: false
+    t.integer "public_share_root_id"
+    t.datetime "public_share_expires_at"
     t.index ["deleted_at"], name: "index_families_on_deleted_at"
+    t.index ["public_share_token"], name: "index_families_on_public_share_token", unique: true
   end
 
   create_table "family_codes", force: :cascade do |t|

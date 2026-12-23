@@ -1,0 +1,207 @@
+.public-tree data-controller="tree-zoom" tabindex="0" data-action="keydown->tree-zoom#key"
+  .public-tree__bar
+    h1.public-tree__title = @family.name
+    .public-tree__controls
+      button type="button" data-action="tree-zoom#out"   aria-label="Zoom out" −
+      span data-tree-zoom-target="label" 100%
+      button type="button" data-action="tree-zoom#in"    aria-label="Zoom in" +
+      button type="button" data-action="tree-zoom#fit"   Fit
+      button type="button" data-action="tree-zoom#reset" 100%
+      button type="button" data-action="tree-zoom#fullscreen" Enlarge
+
+  .public-tree__viewport data-tree-zoom-target="viewport"
+    .public-tree__sizer data-tree-zoom-target="sizer"
+      .public-tree__canvas data-tree-zoom-target="canvas"
+        - if @family_tree
+          .family-tree = render "public_family_trees/node", node: @family_tree, depth: 0
+        - else
+          p.public-tree__empty This tree is empty.
+
+css:
+  .public-tree {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    outline: none;
+    color: #2c2c2c;
+    background: linear-gradient(rgba(245, 241, 232, 0.55), rgba(245, 241, 232, 0.55)),
+                url("#{asset_path('background-img.png')}") center / cover no-repeat;
+  }
+
+  .public-tree__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border: 1px solid #e0dac9;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .public-tree__title { margin: 0; font-size: 22px; color: #1D4D3A; }
+
+  .public-tree__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .public-tree__controls span { min-width: 48px; text-align: center; font-size: 13px; }
+  .public-tree__controls button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid #e0dac9;
+    border-radius: 999px;
+    background: #fff;
+    color: #1D4D3A;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .public-tree__controls button:hover { background: #1D4D3A; color: #fff; }
+
+  .public-tree__viewport {
+    flex: 1;
+    height: calc(100vh - 140px);
+    overflow: auto;
+    border-radius: 16px;
+  }
+  .public-tree__sizer { width: max-content; margin: 0 auto; }
+  .public-tree__canvas { width: max-content; transform-origin: top left; }
+  .public-tree__empty { text-align: center; padding: 40px; }
+
+  .family-tree { display: flex; justify-content: center; padding: 24px; }
+
+  .tree-node, .member-and-children, .children-branch, .child-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .couple-row { display: flex; justify-content: center; align-items: center; }
+
+  .card {
+    width: 150px;
+    box-sizing: border-box;
+    padding: 16px 12px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e0dac9;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  }
+  .card.root { border: 2px solid #1D4D3A; }
+
+  .avatar { width: 64px; height: 64px; margin: 0 auto 10px; }
+  .avatar-img, .avatar-initials { width: 100%; height: 100%; border-radius: 50%; }
+  .avatar-img { object-fit: cover; }
+  .avatar-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1D4D3A;
+    color: #fff;
+    font-weight: 600;
+  }
+  .card-name { font-size: 14px; font-weight: 600; }
+
+  .couple-connector { position: relative; width: 44px; display: flex; justify-content: center; }
+  .couple-line { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: #1D4D3A; }
+  .couple-heart { position: relative; padding: 0 3px; background: #fff; border-radius: 50%; color: #c0504d; }
+
+  .children-branch::before { content: ""; width: 2px; height: 24px; background: #1D4D3A; }
+  .children-row { display: flex; justify-content: center; align-items: flex-start; }
+  .child-column { position: relative; padding: 24px 12px 0; }
+  .child-column::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #1D4D3A; }
+  .child-column::after { content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 24px; margin-left: -1px; background: #1D4D3A; }
+  .child-column:first-child::before { left: 50%; }
+  .child-column:last-child::before { right: 50%; }
+  .child-column:only-child::before { display: none; }
+
+javascript:
+  (function() {
+    var root = document.querySelector('.public-tree');
+    if (!root || root.dataset.zoomInit) return;
+    root.dataset.zoomInit = 'true';
+
+    var target = function(name) { return root.querySelector('[data-tree-zoom-target="' + name + '"]'); };
+    var v = target('viewport'), sizer = target('sizer'), c = target('canvas'), label = target('label');
+    var scale = 1;
+
+    function apply() {
+      c.style.transform = 'scale(' + scale + ')';
+      sizer.style.width = (c.offsetWidth * scale) + 'px';
+      sizer.style.height = (c.offsetHeight * scale) + 'px';
+      label.textContent = Math.round(scale * 100) + '%';
+    }
+
+    // zoom around a point so the content there stays put
+    function zoomTo(next, cx, cy) {
+      if (cx === undefined) cx = v.clientWidth / 2;
+      if (cy === undefined) cy = v.clientHeight / 2;
+      var x = (v.scrollLeft + cx) / scale;
+      var y = (v.scrollTop + cy) / scale;
+      scale = Math.min(Math.max(next, 0.2), 3);
+      apply();
+      v.scrollLeft = x * scale - cx;
+      v.scrollTop = y * scale - cy;
+    }
+
+    function fit() {
+      zoomTo(Math.min(v.clientWidth / c.offsetWidth, v.clientHeight / c.offsetHeight, 1));
+      v.scrollTo(0, 0);
+    }
+
+    var actions = {
+      'in': function() { zoomTo(scale * 1.2); },
+      'out': function() { zoomTo(scale / 1.2); },
+      'fit': fit,
+      'reset': function() { zoomTo(1); },
+      'fullscreen': function() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (root.requestFullscreen) root.requestFullscreen();
+      }
+    };
+
+    Object.keys(actions).forEach(function(name) {
+      var button = root.querySelector('[data-action="tree-zoom#' + name + '"]');
+      if (button) button.addEventListener('click', actions[name]);
+    });
+
+    root.addEventListener('keydown', function(e) {
+      if (e.ctrlKey || e.metaKey) return;
+      if (e.key === '+' || e.key === '=') actions['in']();
+      else if (e.key === '-') actions.out();
+      else if (e.key === '0') actions.reset();
+    });
+
+    // Ctrl/Cmd + wheel zooms; a plain wheel scrolls
+    v.addEventListener('wheel', function(e) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      var r = v.getBoundingClientRect();
+      zoomTo(scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+
+    // drag to pan with a mouse
+    v.addEventListener('pointerdown', function(e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      var start = { x: e.clientX, y: e.clientY, l: v.scrollLeft, t: v.scrollTop };
+      v.setPointerCapture(e.pointerId);
+      function move(m) {
+        v.scrollLeft = start.l - (m.clientX - start.x);
+        v.scrollTop = start.t - (m.clientY - start.y);
+      }
+      function up() {
+        v.removeEventListener('pointermove', move);
+        v.removeEventListener('pointerup', up);
+      }
+      v.addEventListener('pointermove', move);
+      v.addEventListener('pointerup', up);
+    });
+
+    new ResizeObserver(apply).observe(c);
+    requestAnimationFrame(fit);
+  })();

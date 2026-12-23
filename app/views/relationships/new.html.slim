@@ -43,27 +43,15 @@
 
         div class="space-y-2"
           = f.label :first_name, class: "block text-sm font-medium text-gray-700"
-          = f.text_field :first_name, required: true, placeholder: "e.g. Ahmad", class: "w-full rounded-xl border #{@user.errors[:first_name].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
+          = f.text_field :first_name, placeholder: "e.g. Ahmad", class: "w-full rounded-xl border #{@user.errors[:first_name].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
           - if @user.errors[:first_name].any?
             p class="text-xs text-red-600 mt-1" = @user.errors[:first_name].first
 
         div class="space-y-2"
           = f.label :last_name, class: "block text-sm font-medium text-gray-700"
-          = f.text_field :last_name, required: true, placeholder: "e.g. Abdullah", class: "w-full rounded-xl border #{@user.errors[:last_name].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
+          = f.text_field :last_name,  placeholder: "e.g. Abdullah", class: "w-full rounded-xl border #{@user.errors[:last_name].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
           - if @user.errors[:last_name].any?
             p class="text-xs text-red-600 mt-1" = @user.errors[:last_name].first
-
-        div class="space-y-2"
-          = f.label :identification_type, "ID Type", class: "block text-sm font-medium text-gray-700"
-          = f.select :identification_type, User.identification_types.keys.map { |k| [k.humanize, k] }, { prompt: "Select ID Type" }, class: "w-full rounded-xl border #{@user.errors[:identification_type].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 bg-white focus:ring-2 focus:ring-green-700 focus:border-green-700"
-          - if @user.errors[:identification_type].any?
-            p class="text-xs text-red-600 mt-1" = @user.errors[:identification_type].first
-
-        div class="space-y-2"
-          = f.label :identification_number, "ID Number", class: "block text-sm font-medium text-gray-700"
-          = f.text_field :identification_number, placeholder: "Enter ID number", class: "w-full rounded-xl border #{@user.errors[:identification_number].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
-          - if @user.errors[:identification_number].any?
-            p class="text-xs text-red-600 mt-1" = @user.errors[:identification_number].first
 
     / =====================================================
     / ALIVE / DECEASED TOGGLE
@@ -73,11 +61,11 @@
       h2 class="text-xl font-semibold text-gray-900 mb-5" Vital Status
 
       label class="flex items-center gap-4 cursor-pointer mb-4"
-        input type="checkbox" id="is_alive_checkbox" checked="checked" class="h-5 w-5 rounded border-gray-300 text-green-700 focus:ring-green-700"
+        input type="checkbox" id="is_alive_checkbox" checked=(!@user.dead?) class="h-5 w-5 rounded border-gray-300 text-green-700 focus:ring-green-700"
         span class="text-sm font-medium text-gray-700" This member is alive
 
       / Hidden status field — toggled by JS
-      = f.hidden_field :status, value: "alive", id: "status_field"
+      = f.hidden_field :status, value: @user.status || "alive", id: "status_field"
 
       / Death date — hidden by default
       div id="death_date_field" class="hidden mt-4"
@@ -87,7 +75,11 @@
           div class="space-y-2 max-w-xs"
             label class="block text-sm font-medium text-gray-700" Date of Death
             = f.fields_for :user_profile do |profile|
-              = profile.date_field :death_date, max: Date.today, class: "w-full rounded-xl border border-red-300 px-4 py-3 focus:ring-2 focus:ring-red-400 focus:border-red-400"
+              = profile.date_field :death_date, max: Date.today, class: "w-full rounded-xl border border-red-300 px-4 py-3 focus:ring-2 focus:ring-red-400 focus:border-red-400 disabled:bg-gray-100 disabled:text-gray-400"
+
+          label class="flex items-center gap-3 cursor-pointer mt-3"
+            = check_box_tag :death_date_unknown, "1", params[:death_date_unknown] == "1", class: "h-5 w-5 rounded border-gray-300 text-red-600 focus:ring-red-400"
+            span class="text-sm text-gray-700" I don't know the date of death
 
     / =====================================================
     / LOGIN ACCESS
@@ -109,6 +101,18 @@
 
       div id="login_fields" class="hidden"
         div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
+
+          div class="space-y-2"
+            = f.label :identification_type, "ID Type", class: "block text-sm font-medium text-gray-700"
+            = f.select :identification_type, User.identification_type_options, { prompt: "Select ID Type" }, class: "w-full rounded-xl border #{@user.errors[:identification_type].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 bg-white focus:ring-2 focus:ring-green-700 focus:border-green-700"
+            - if @user.errors[:identification_type].any?
+              p class="text-xs text-red-600 mt-1" = @user.errors[:identification_type].first
+
+          div class="space-y-2"
+            = f.label :identification_number, "ID Number", class: "block text-sm font-medium text-gray-700"
+            = f.text_field :identification_number, placeholder: "Enter ID number", class: "w-full rounded-xl border #{@user.errors[:identification_number].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
+            - if @user.errors[:identification_number].any?
+              p class="text-xs text-red-600 mt-1" = @user.errors[:identification_number].first
 
           div class="space-y-2"
             = f.label :email, "Email Address", class: "block text-sm font-medium text-gray-700"
@@ -152,7 +156,7 @@
 
           div class="space-y-2"
             = profile.label :birth_date, "Date of Birth", class: "block text-sm font-medium text-gray-700"
-            = profile.date_field :birth_date, required: true, max: Date.today, class: "w-full rounded-xl border #{profile.object.errors[:birth_date].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
+            = profile.date_field :birth_date, max: Date.today, class: "w-full rounded-xl border #{profile.object.errors[:birth_date].any? ? 'border-red-400 bg-red-50' : 'border-gray-300'} px-4 py-3 focus:ring-2 focus:ring-green-700 focus:border-green-700"
             - if profile.object.errors[:birth_date].any?
               p class="text-xs text-red-600 mt-1" = profile.object.errors[:birth_date].first
 
@@ -208,9 +212,13 @@ javascript:
     const aliveCheckbox      = document.getElementById("is_alive_checkbox");
     const statusField        = document.getElementById("status_field");
     const deathDateSection   = document.getElementById("death_date_field");
+    const deathDateField     = document.querySelector('input[name="user[user_profile_attributes][death_date]"]');
+    const unknownCheckbox    = document.getElementById("death_date_unknown");
     const loginSection       = document.getElementById("login_access_section");
     const loginCheckbox      = document.getElementById("login_enabled_checkbox");
     const loginFields        = document.getElementById("login_fields");
+    const idTypeField        = document.querySelector('select[name="user[identification_type]"]');
+    const idNumberField      = document.querySelector('input[name="user[identification_number]"]');
     const roleField          = document.querySelector('input[name="user[role]"]');
     const emailField         = document.querySelector('input[name="user[email]"]');
     const passwordField      = document.querySelector('input[name="user[password]"]');
@@ -231,6 +239,15 @@ javascript:
         loginCheckbox.checked = false;
         toggleLogin();
       }
+
+      toggleDeathDate();
+    }
+
+    function toggleDeathDate() {
+      const unknown = unknownCheckbox.checked;
+      if (unknown) deathDateField.value = "";
+      // Not submitted if the member is alive or the date is unknown
+      deathDateField.disabled = unknown || aliveCheckbox.checked;
     }
 
     function toggleLogin() {
@@ -240,10 +257,17 @@ javascript:
       if (emailField)        emailField.required = enabled;
       if (passwordField)     passwordField.required = enabled;
       if (passwordConfField) passwordConfField.required = enabled;
+
+      // Ask for ID only with login access; disabled fields are not submitted
+      [idTypeField, idNumberField].forEach(function (field) {
+        field.required = enabled;
+        field.disabled = !enabled;
+      });
     }
 
     aliveCheckbox.addEventListener("change", toggleAlive);
     loginCheckbox.addEventListener("change", toggleLogin);
+    unknownCheckbox.addEventListener("change", toggleDeathDate);
 
     // Init both on page load
     toggleAlive();

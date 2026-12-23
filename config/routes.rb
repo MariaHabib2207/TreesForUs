@@ -22,10 +22,18 @@ Rails.application.routes.draw do
     resources :family_memberships
     resources :family_codes, only: %i[index new create destroy]
 
+    # NEW: owner controls for the public link (family_share_path)
+    resource :share, controller: "family_shares", only: %i[create update destroy]
+
     member do
       get :activity_feed
     end
   end
+
+  # NEW: public, read-only family tree (public_family_tree_url)
+  get "share/:token", to: "public_family_trees#show",
+                      as: :public_family_tree,
+                      constraints: { token: /[A-Za-z0-9_-]+/ }
 
   resources :activities, only: :index
   resources :friendships, only: %i[new create destroy]

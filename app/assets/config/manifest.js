@@ -29,3 +29,6 @@
 //= link chat/gameroom.js
 //= link chat/tic_tac_toe.js
 //= link chat/presence.js
+//= link controllers/share_menu_controller.js
+//= link controllers/tree_zoom_controller.js
+//= link tailwind.css

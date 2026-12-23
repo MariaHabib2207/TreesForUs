@@ -1,0 +1,34 @@
+- node_user = node[:user]
+- profile   = node[:profile]
+
+div class="tree-node" data-depth=depth
+  div class="member-and-children"
+    div class="couple-row"
+      div class="card-wrapper"
+        div class="card #{'root' if depth == 0}"
+          div class="avatar"
+            - if profile&.avatar&.attached?
+              = image_tag url_for(profile.avatar), class: "avatar-img"
+            - else
+              div class="avatar-initials" = "#{node_user.first_name.first}#{node_user.last_name.first}"
+          div class="card-name" = "#{node_user.first_name} #{node_user.last_name}"
+
+      - node[:partners].each do |partner|
+        div class="couple-connector"
+          div class="couple-line"
+          div class="couple-heart" ♥
+        div class="card-wrapper"
+          div class="card partner-card"
+            div class="avatar"
+              - if partner.user_profile&.avatar&.attached?
+                = image_tag url_for(partner.user_profile.avatar), class: "avatar-img"
+              - else
+                div class="avatar-initials" = "#{partner.first_name.first}#{partner.last_name.first}"
+            div class="card-name" = "#{partner.first_name} #{partner.last_name}"
+
+    - if node[:children].any?
+      div class="children-branch"
+        div class="children-row"
+          - node[:children].each do |child|
+            div class="child-column"
+              = render "public_family_trees/node", node: child, depth: depth + 1
