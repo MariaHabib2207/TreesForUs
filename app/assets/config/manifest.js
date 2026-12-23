@@ -1,10 +1,9 @@
 //= link_tree ../images
 //= link application.css
 //= link life_activities.css
-//= link gameroom.scss
-//= link chatroom.scss
-//= link family_tree.scss
 //= link gameroom.css
+//= link chatroom.css
+//= link family_tree.css
 //= link application.js
 //= link controllers
 //= link controllers/application.js
