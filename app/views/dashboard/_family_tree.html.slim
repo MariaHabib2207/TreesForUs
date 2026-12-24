@@ -5,7 +5,7 @@
 .dashboard-family-bar
 
   .family-bar-left
- 
+
 
   .family-bar-right
 
@@ -40,12 +40,20 @@
 - if @active_family.present?
 
   - if @family_tree.present?
-    .family-tree-scroll
-      .family-tree
-        = render "family_tree_node",
-            node: @family_tree,
-            depth: 0,
-            family: @active_family
+    .tree-stage data-tree-zoom=true
+      .tree-zoom role="group" aria-label="Tree zoom"
+        button.tree-zoom__btn type="button" data-zoom="out" aria-label="Zoom out" −
+        button.tree-zoom__btn.tree-zoom__level type="button" data-zoom="reset" title="Reset to 100%" 100%
+        button.tree-zoom__btn type="button" data-zoom="in" aria-label="Zoom in" +
+        button.tree-zoom__btn type="button" data-zoom="fit" Fit
+
+      .family-tree-scroll
+        .tree-zoom-sizer
+          .family-tree
+            = render "family_tree_node",
+                node: @family_tree,
+                depth: 0,
+                family: @active_family
 
   - else
     .empty-family-state

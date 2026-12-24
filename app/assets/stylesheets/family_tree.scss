@@ -1552,3 +1552,59 @@ body {
 .share-menu__actions form { margin:0; }
 .share-menu__link { background:none; border:0; padding:0; font-size:13px; color:#2F7A5C; cursor:pointer; text-decoration:underline; }
 .share-menu__link--danger { color:#b91c1c; }
+
+/* ============================================================
+   TREE ZOOM
+   ============================================================ */
+
+.tree-stage {
+  position: relative;
+}
+
+.tree-zoom {
+  position: sticky;
+  top: 72px;
+  z-index: 50;
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  margin-left: auto;
+  padding: 4px;
+  background: rgba(255, 255, 255, .94);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  box-shadow: var(--card-shadow);
+}
+
+.tree-zoom__btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dark-green);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tree-zoom__btn:hover {
+  background: var(--bg);
+}
+
+.tree-zoom__level {
+  min-width: 56px;
+  font-size: 12px;
+}
+
+.tree-zoom-sizer {
+  margin: 0 auto;
+}
+
+.tree-zoom-sizer > .family-tree {
+  width: max-content;
+  transform-origin: 0 0;
+}
