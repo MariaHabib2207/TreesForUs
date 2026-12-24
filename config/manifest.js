@@ -22,3 +22,4 @@
 //= link chat/presence.js
 //= link tree_connectors.js
 //= link life_activities.css
+//= link application.js
