@@ -23,3 +23,4 @@
 //= link tree_connectors.js
 //= link life_activities.css
 //= link application.js
+//= link tree_zoom.js

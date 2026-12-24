@@ -35,3 +35,4 @@
 
 //= link dashboard/user_search.js
 //= link tree_connectors.js
+//= link tree_zoom.js
