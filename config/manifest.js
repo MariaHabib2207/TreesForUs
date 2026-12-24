@@ -20,3 +20,4 @@
 //= link chat/cable_messages.js
 //= link chat/message_deletion.js
 //= link chat/presence.js
+//= link tree_connectors.js

@@ -34,3 +34,4 @@
 //= link chat/presence.js
 
 //= link dashboard/user_search.js
+//= link tree_connectors.js

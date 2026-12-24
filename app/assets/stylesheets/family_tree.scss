@@ -336,6 +336,7 @@ body {
   justify-content: center;
   min-width: max-content;
   padding: 0 40px;
+  position: relative; /* anchors #tree-connectors */
 }
 
 /* ============================================================
@@ -391,22 +392,37 @@ body {
    ============================================================ */
 
 .couple-connector {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  width: 46px;
+  height: 16px;
+}
+
+/* One unbroken line from card to card */
+.couple-connector::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: var(--wire-px);
+  background: var(--wire);
+  transform: translateY(-50%);
 }
 
 .couple-line {
-  width: 24px;
-  height: 2px;
-  background: var(--wire);
+  display: none;
 }
 
 .couple-heart {
+  position: relative;
   font-size: 12px;
   line-height: 1;
   color: var(--accent);
+  background: var(--bg);
   padding: 0 5px;
   user-select: none;
 }
@@ -760,6 +776,22 @@ body {
   background: var(--wire);
 }
 
+/* JS draws the lines once it has run; the rules above are the fallback */
+.family-tree.js-wired .children-row::before,
+.family-tree.js-wired .child-column::before {
+  display: none;
+}
+
+/* .card clips its own tooltip, which sits above the card */
+.family-tree .card {
+  overflow: visible;
+}
+
+/* A lifting card would pull away from its line */
+.family-tree .card:hover {
+  transform: none;
+}
+
 /* ============================================================
    INVITE ROW (inside card)
    ============================================================ */
@@ -1069,8 +1101,8 @@ body {
     margin: 0 -28px -32px;
   }
 
-  .couple-heart { font-size: 10px; }
-  .couple-line  { width: 14px; }
+  .couple-connector { width: 30px; }
+  .couple-heart     { font-size: 10px; padding: 0 3px; }
 
   /* Always-visible add buttons on touch — but NOT inside friend-circle */
   .btn-add--dynamic:not(.friend-circle *) {
@@ -1507,7 +1539,7 @@ body {
 .public-tree__controls button { border-radius:999px; padding:6px 14px; background:#2F7A5C; color:#fff; border:0; cursor:pointer; }
 .public-tree__viewport { flex:1; overflow:auto; cursor:grab; }
 .public-tree__sizer { position:relative; }
-.public-tree__canvas { width:max-content; transform-origin:0 0; }x
+.public-tree__canvas { width:max-content; transform-origin:0 0; }
 .share-menu { position: relative; }
 .share-menu__toggle { display:flex; gap:6px; align-items:center; padding:8px 14px; border-radius:999px; background:#2F7A5C; color:#fff; border:0; cursor:pointer; }
 .share-menu__panel { position:absolute; right:0; top:calc(100% + 8px); width:320px; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:14px; box-shadow:0 10px 30px rgba(0,0,0,.12); z-index:1000; }

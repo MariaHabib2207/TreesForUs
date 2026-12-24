@@ -2,6 +2,7 @@
 
 import "./chat/chatroom"; // chatroom-page-specific init (self-contained, see above)
 import "./chat/tic_tac_toe";
+import "tree_connectors"
 
 import { initCallControls, teardownCall, currentCallState } from "./chat/call_session";
 import { initIncomingCall } from "./chat/incoming_call";
